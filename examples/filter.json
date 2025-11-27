@@ -1,0 +1,28 @@
+{
+  "name": "filter-example",
+  "parallelism": 2,
+  "dag": {
+    "nodes": [
+      {
+        "id": "read",
+        "op": "read_csv",
+        "path": "data/sample.csv",
+        "partitions": 2
+      },
+      {
+        "id": "filter",
+        "op": "filter",
+        "predicate": "has_text"
+      },
+      {
+        "id": "map",
+        "op": "map",
+        "fn": "to_upper"
+      }
+    ],
+    "edges": [
+      ["read", "filter"],
+      ["filter", "map"]
+    ]
+  }
+}

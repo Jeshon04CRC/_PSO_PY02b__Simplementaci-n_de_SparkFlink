@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  master:
+    build: .
+    container_name: batch-master
+    command: ./bin/master --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      - LOG_LEVEL=info
+      - MASTER_PORT=8000
+    volumes:
+      - ./data:/root/data
+      - ./results:/tmp/results
+    networks:
+      - batch-network
+
+  worker1:
+    build: .
+    container_name: batch-worker1
+    command: ./bin/worker --master http://master:8000 --port 8001 --id worker-1
+    depends_on:
+      - master
+    environment:
+      - POOL_SIZE=4
+      - MEMORY_LIMIT=536870912
+      - WORKER_ID=worker-1
+    volumes:
+      - ./data:/root/data
+      - ./results:/tmp/results
+    networks:
+      - batch-network
+
+  worker2:
+    build: .
+    container_name: batch-worker2
+    command: ./bin/worker --master http://master:8000 --port 8002 --id worker-2
+    depends_on:
+      - master
+    environment:
+      - POOL_SIZE=4
+      - MEMORY_LIMIT=536870912
+      - WORKER_ID=worker-2
+    volumes:
+      - ./data:/root/data
+      - ./results:/tmp/results
+    networks:
+      - batch-network
+
+  worker3:
+    build: .
+    container_name: batch-worker3
+    command: ./bin/worker --master http://master:8000 --port 8003 --id worker-3
+    depends_on:
+      - master
+    environment:
+      - POOL_SIZE=4
+      - MEMORY_LIMIT=536870912
+      - WORKER_ID=worker-3
+    volumes:
+      - ./data:/root/data
+      - ./results:/tmp/results
+    networks:
+      - batch-network
+
+networks:
+  batch-network:
+    driver: bridge

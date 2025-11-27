@@ -1,0 +1,41 @@
+{
+  "name": "wordcount-example",
+  "parallelism": 4,
+  "dag": {
+    "nodes": [
+      {
+        "id": "read",
+        "op": "read_csv",
+        "path": "data/sample.csv",
+        "partitions": 4
+      },
+      {
+        "id": "flat",
+        "op": "flat_map",
+        "fn": "tokenize"
+      },
+      {
+        "id": "to_lower",
+        "op": "map",
+        "fn": "to_lower"
+      },
+      {
+        "id": "to_count",
+        "op": "map",
+        "fn": "word_to_count"
+      },
+      {
+        "id": "aggregate",
+        "op": "reduce_by_key",
+        "key_field": "word",
+        "fn": "sum"
+      }
+    ],
+    "edges": [
+      ["read", "flat"],
+      ["flat", "to_lower"],
+      ["to_lower", "to_count"],
+      ["to_count", "aggregate"]
+    ]
+  }
+}
